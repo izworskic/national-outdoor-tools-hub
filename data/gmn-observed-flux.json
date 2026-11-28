@@ -1,12 +1,12 @@
 {
   "version": 1,
   "source": "https://globalmeteornetwork.org/flux/csv/",
-  "refreshedAt": "2026-11-28T07:55:29.406Z",
-  "lastGoodAt": "2026-11-26T20:21:04.373Z",
+  "refreshedAt": "2026-11-28T20:11:21.577Z",
+  "lastGoodAt": "2026-11-26T20:21:04.374Z",
   "observations": [
     {
       "iauCode": "LEO",
-      "observedAt": "2026-11-26T20:21:04.373Z",
+      "observedAt": "2026-11-26T20:21:04.374Z",
       "flux": 3.492,
       "unit": "meteors/1000 km2/hour (+6.5 mag)",
       "confidenceLow": 3.004,
