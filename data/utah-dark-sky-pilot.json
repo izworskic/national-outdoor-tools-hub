@@ -1,0 +1,46 @@
+{
+  "state": "UT",
+  "updated": "2026-12-01",
+  "places": [
+    {
+      "id": "arches",
+      "name": "Arches National Park",
+      "lat": 38.718723,
+      "lon": -109.554062,
+      "reference": "DarkSky published regional weather reference, not Panorama Point",
+      "coordinateSource": "https://darksky.org/places/arches-national-park-dark-sky-park/0/",
+      "designationYear": 2019,
+      "operator": "https://www.nps.gov/arch/planyourvisit/stargazing.htm",
+      "conditions": "https://www.nps.gov/arch/planyourvisit/conditions.htm",
+      "viewing": "Panorama Point, Balanced Rock Picnic Area or the Windows Section",
+      "note": "NPS identifies these established viewing areas; head away from Moab's lights. Check park restrictions, weather and open roads before leaving."
+    },
+    {
+      "id": "bryce",
+      "name": "Bryce Canyon National Park",
+      "lat": 37.64,
+      "lon": -112.17,
+      "reference": "NPS visitor center GPS reference, not an observing or parking pin",
+      "coordinateSource": "https://www.nps.gov/brca/planyourvisit/directions.htm",
+      "designationSource": "https://darksky.org/places/bryce-canyon-national-park-dark-sky-park/",
+      "designationYear": 2019,
+      "operator": "https://www.nps.gov/thingstodo/stargazing-at-bryce-canyon.htm",
+      "conditions": "https://www.nps.gov/brca/planyourvisit/conditions.htm",
+      "viewing": "Inspiration Point and other established amphitheater viewpoints",
+      "note": "High elevation, exposed overlooks and cold nights make weather and road checks important. Stay on designated public surfaces and away from cliff edges."
+    },
+    {
+      "id": "capitol-reef",
+      "name": "Capitol Reef National Park",
+      "lat": 38.19631,
+      "lon": -111.1673,
+      "reference": "DarkSky published regional weather reference, not the Fruita observing area",
+      "coordinateSource": "https://darksky.org/places/capitol-reef-national-park-dark-sky-park/",
+      "designationYear": 2015,
+      "operator": "https://www.nps.gov/thingstodo/stargaze.htm",
+      "conditions": "https://www.nps.gov/care/planyourvisit/conditions.htm",
+      "viewing": "Fruita area, including Panorama Point and campground amphitheater parking area",
+      "note": "The park is extensive and weather varies between districts. Use NPS maps and legal established access; do not assume remote roads are suitable at night."
+    }
+  ]
+}
