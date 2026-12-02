@@ -105,6 +105,14 @@
       "destination": "/api/dark-sky-canada"
     },
     {
+      "source": "/national-tools/dark-sky/utah/",
+      "destination": "/national-tools/dark-sky/utah/index.html"
+    },
+    {
+      "source": "/national-tools/dark-sky/utah",
+      "destination": "/national-tools/dark-sky/utah/index.html"
+    },
+    {
       "source": "/national-tools/dark-sky",
       "destination": "/national-tools/dark-sky/index.html"
     },
