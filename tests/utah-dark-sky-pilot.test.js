@@ -16,3 +16,16 @@ test('Utah pilot has one canonical, all three official destinations, and no chan
  assert.ok(root.includes('href="/national-tools/dark-sky/utah/"'));assert.equal((xml.match(/<loc>https:\/\/chrisizworski\.com\/national-tools\/dark-sky\/utah\/<\/loc>/g)||[]).length,1);
  assert.doesNotMatch(root,/"state":"UT"/);
 });
+
+test('Utah planner keeps forecast and trip guidance in one contiguous compact panel',()=>{
+ const h=fs.readFileSync('public/national-tools/dark-sky/utah/index.html','utf8');
+ const main=h.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+ assert.ok(main);
+ assert.equal((main.match(/<section\b/g)||[]).length,1);
+ assert.match(main,/<section class="panel utah-planner" id="utah-planner"/);
+ for(const id of ['utah-load','utah-hour','utah-status','utah-results','utah-forecast','utah-destination-guide','utah-night-planning'])assert.ok(main.includes('id="'+id+'"'),id);
+ assert.equal((main.match(/<li class="utah-destination"/g)||[]).length,3);
+ assert.ok(main.indexOf('id="utah-load"')<main.indexOf('id="utah-destination-guide"'));
+ assert.match(h,/@media\(max-width:720px\)/);
+ assert.doesNotMatch(h,/adsbygoogle\s*\.\s*push|google-auto-placed|data-ad-slot/);
+});
