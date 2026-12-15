@@ -100,7 +100,7 @@ function gradeHour(time,cloud,lat,lon,context){
   const radiantFactor=radiant==null?0.65:0.3+0.7*clamp(Math.sin(radians(Math.max(0,radiant))),0,1);
   score=Math.round(100*cloudFactor*darkness*moonFactor*radiantFactor);
  }
- return {time:new Date(time).toISOString(),cloud,sky:dark,moonIllum:Math.round(astro.moonIllum*100),moonUp:astro.moonAlt>0,radiantAlt:radiant==null?null:Math.round(radiant),score};
+ return {time:new Date(time).toISOString(),cloud,sky:dark,showerName:active?.name||null,moonIllum:Math.round(astro.moonIllum*100),moonUp:astro.moonAlt>0,radiantAlt:radiant==null?null:Math.round(radiant),score};
 }
 function bestWindow(hours){
  const valid=hours.filter(x=>x.score!==null&&x.sky==='dark');
