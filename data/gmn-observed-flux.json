@@ -1,18 +1,18 @@
 {
   "version": 1,
   "source": "https://globalmeteornetwork.org/flux/csv/",
-  "refreshedAt": "2026-12-14T14:17:32.516Z",
-  "lastGoodAt": "2026-12-14T04:15:05.101Z",
+  "refreshedAt": "2026-12-15T13:59:51.842Z",
+  "lastGoodAt": "2026-12-14T15:08:32.013Z",
   "observations": [
     {
       "iauCode": "GEM",
-      "observedAt": "2026-12-14T04:15:05.101Z",
-      "flux": 19.548,
+      "observedAt": "2026-12-14T15:08:32.013Z",
+      "flux": 20.175,
       "unit": "meteors/1000 km2/hour (+6.5 mag)",
-      "confidenceLow": 18.702,
-      "confidenceHigh": 20.423,
+      "confidenceLow": 19.314,
+      "confidenceHigh": 21.063,
       "sourceFile": "https://globalmeteornetwork.org/flux/csv/flux_GEM_sol=256.00-266.00_year_2026.csv",
-      "meteorCount": 2069,
+      "meteorCount": 1998,
       "timeBasis": "approximate bin center derived from GMN mean solar longitude (J2000)"
     }
   ],
