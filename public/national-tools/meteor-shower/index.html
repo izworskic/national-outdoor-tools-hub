@@ -437,6 +437,8 @@ function tonightHour(hours,now){
  let pick=null;
  for(const h of upcoming.slice(first)){
   if(h.sky!=='dark')break;
+  const start=Date.parse(h.time);
+  if((h.darkUntil??start+3600000)-Math.max(now,start)<600000)continue;
   if(!Number.isFinite(h.score)||!Number.isFinite(h.cloud)||h.cloud<0||h.cloud>100)continue;
   if(Number.isFinite(h.radiantAlt)&&h.radiantAlt<=0)continue;
   if(!pick||h.score>pick.score)pick=h;
@@ -456,10 +458,10 @@ function render(data){
  if(mi){
    const link=$('skyBack');link.hidden=false;
    link.href='/michigan-dark-sky-field-guide/?region='+mi[0]+'&target=meteors';
-   link.textContent='Compare the sky near '+mi[1]+' in Michigan After Dark →';
+   link.textContent='Compare the sky near '+mi[1][2]+' in Michigan After Dark →';
  }
  const snapshot=seq,validFor=Math.min(1800000-age,18*3600000-issued);
- const remaining=soon?Date.parse(soon.time)+3600000-now:Infinity;
+ const remaining=soon?(soon.darkUntil??Date.parse(soon.time)+3600000)-now:Infinity;
  setTimeout(()=>{
   if(snapshot!==seq)return;
   if(remaining<validFor)render(data);
@@ -473,10 +475,10 @@ function render(data){
    set('verdict','No viewing hour to recommend tonight');
    set('why','We need full darkness, cloud data and, for a listed shower, its radiant above the horizon. Check the hourly chart for gaps.');
  }else{
-   const start=Date.parse(soon.time),end=start+3600000;
+   const start=Date.parse(soon.time),end=soon.darkUntil??start+3600000;
    const clock=t=>datefmt(t,tz,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
    const shower=soon.showerName||(!('showerName' in soon)&&soon.radiantAlt!=null?lead?.name:null);
-   set('tonightPick',soon.score>0?(start<=now?'Now until '+clock(end):hourLabel(soon.time,tz)+' – '+clock(end)):'');
+   set('tonightPick',soon.score>0?(soon.darkUntil==null?'Around '+hourLabel(soon.time,tz):start<=now?'Now until '+clock(end):hourLabel(soon.time,tz)+' – '+clock(end)):'');
    set('verdict',soon.score>0?scoreName(soon.score):'No promising hour in the forecast');
    set('why',(shower?shower+' are on the calendar. ':'No major shower is listed for this hour. Occasional meteors are possible. ')+soon.cloud+'% cloud cover forecast. '+(soon.moonUp?'The moon is up, '+soon.moonIllum+'% lit.':'The moon is below the horizon.')+' The viewing index compares conditions, not sighting odds.');
    set('lookHere',(soon.moonUp?'Face away from the moon and bright lights. ':'Put bright lights behind you. ')+'Look high across open sky. Avoid staring at the point the meteors come from, where trails look shorter.');

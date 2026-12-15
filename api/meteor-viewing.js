@@ -100,7 +100,19 @@ function gradeHour(time,cloud,lat,lon,context){
   const radiantFactor=radiant==null?0.65:0.3+0.7*clamp(Math.sin(radians(Math.max(0,radiant))),0,1);
   score=Math.round(100*cloudFactor*darkness*moonFactor*radiantFactor);
  }
- return {time:new Date(time).toISOString(),cloud,sky:dark,showerName:active?.name||null,moonIllum:Math.round(astro.moonIllum*100),moonUp:astro.moonAlt>0,radiantAlt:radiant==null?null:Math.round(radiant),score};
+ // The hour containing dawn can be dark at its start and bright by its end.
+ // Use the last full dark minute in the same solar model as the hourly score.
+ let darkUntil=null;
+ if(dark==='dark'){
+  let lo=0,hi=60;
+  if(solarMoon(time+HOUR,lat,lon).sunAlt<=-18)lo=60;
+  while(hi-lo>1){
+   const m=Math.floor((lo+hi)/2);
+   if(solarMoon(time+m*60000,lat,lon).sunAlt<=-18)lo=m;else hi=m;
+  }
+  darkUntil=time+lo*60000;
+ }
+ return {time:new Date(time).toISOString(),darkUntil,cloud,sky:dark,showerName:active?.name||null,moonIllum:Math.round(astro.moonIllum*100),moonUp:astro.moonAlt>0,radiantAlt:radiant==null?null:Math.round(radiant),score};
 }
 function bestWindow(hours){
  const valid=hours.filter(x=>x.score!==null&&x.sky==='dark');
