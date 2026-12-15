@@ -155,6 +155,13 @@ footer{padding:25px 0;color:#9cabbe;border-top:1px solid #2d3a52;font-size:12px}
  #meteorOutlook .reason,.look{font-size:15px;line-height:1.4;margin:8px 0}
  #tonightPick{font-size:20px}.look{padding-top:10px}
 }
+#peakPlan{padding:15px;margin:18px 0 12px;border:1px solid #43716e;border-radius:13px;background:#0b2734;color:#f2faf9}
+#peakPlan label{color:#9ff6d8;font-size:14px;display:block;margin-bottom:8px;font-weight:700}
+#peakPlan select{display:block;max-width:100%;width:100%;min-width:0;font-size:16px;min-height:48px;padding:9px}
+#peakPlan p{font-size:15px;line-height:1.5;margin:8px 0}
+#peakNote{color:#c8dbeb}
+#peakPlan a{display:inline-flex;align-items:center;min-height:44px;color:#9ff6d8;font-weight:650;margin-right:14px;text-underline-offset:4px}
+#peakPlan :focus-visible{outline:3px solid #ffd995;outline-offset:2px}
 </style>
 <link rel="stylesheet" href="/national-tools/dark-sky/assets/dark-sky-map-inspector.css">
 <!-- Keep existing network ad implementation untouched. -->
@@ -175,6 +182,14 @@ footer{padding:25px 0;color:#9cabbe;border-top:1px solid #2d3a52;font-size:12px}
 <div class="panel"><div class="kicker">What time should I look tonight?</div><strong id="tonightPick"></strong><div class="big" id="verdict">Select a place to check tonight</div><p class="reason" id="why">The calendar and viewing tips are available below.</p>
 <div class="look"><strong>Which direction should I face?</strong><span id="lookHere">Take in a wide stretch of dark sky away from bright lights. Meteors can appear across the sky.</span></div>
 <a class="skyBack" href="/michigan-dark-sky-field-guide/" id="skyBack" hidden>Compare the moon and northern lights in Michigan →</a>
+<div id="peakPlan" hidden>
+<label for="peakSelect">Plan a peak night</label>
+<select id="peakSelect"></select>
+<p id="peakNote"></p>
+<p id="peakWindow" role="status"></p>
+<a id="peakFile" download>Save the evening to calendar</a>
+<a href="#meteor-calendar">See all dates ↓</a>
+</div>
 <div class="meta" id="metrics"></div><div class="scard small" id="observedSignal" role="status">Observed flux · checking cached network camera data…</div><div class="scard"><div class="kicker">Best viewing hour in the next 72 hours</div><div class="num" id="bestHour">—</div><p class="small muted" id="bestDetail">Waiting for the NWS hourly cloud grid.</p></div></div>
 <div class="panel"><div class="kicker">Meteor activity</div><div class="big" id="shower">Seasonal calendar</div><p id="showerDetail" class="reason">Showers are seasonal; active dates are not a promise of sightings.</p>
 <div class="scard"><div class="kicker">Observed activity · network cameras</div><div id="observedActivity" class="small" role="status" aria-live="polite">Checking cached network measurements…</div><p class="small muted">Calibrated GMN network meteor flux and its published 95% confidence interval describe network measurements, separate from the 0–100 local viewing index. It is not meteors per hour at your location or a probability of a sighting. Peak ZHR is an idealized calendar reference, not an observed local count.</p><p class="small muted">Source: <a href="https://globalmeteornetwork.org/flux/" target="_blank" rel="noopener noreferrer">Global Meteor Network flux dashboard</a> · <a href="https://globalmeteornetwork.org/flux/csv/" target="_blank" rel="noopener noreferrer">GMN published optical-flux CSV data</a> (CC BY 4.0).</p></div></div>
@@ -191,13 +206,15 @@ footer{padding:25px 0;color:#9cabbe;border-top:1px solid #2d3a52;font-size:12px}
 <tr><th scope="row">Southern Taurids</th><td>Nov 4–5, 2026</td><td>Watch for bright fireballs; activity spans weeks.</td></tr>
 <tr><th scope="row">Northern Taurids</th><td>Nov 11–12, 2026</td><td>Fireballs possible; local clouds and moon determine sky quality.</td></tr>
 <tr><th scope="row">Leonids</th><td>Nov 16–17, 2026</td><td>Best viewing typically favors the hours after midnight.</td></tr>
-<tr><th scope="row">Geminids</th><td>Dec 13–14, 2026</td><td>Strong annual shower; some meteors visible before midnight.</td></tr>
-<tr><th scope="row">Ursids</th><td>Dec 21–22, 2026</td><td>Northern-hemisphere shower; moonlight may hide faint meteors.</td></tr>
-<tr><th scope="row">Quadrantids</th><td>Jan 3–4, 2027</td><td>IMO predicts a brief maximum near Jan 4, 03:30 UTC; the optimum local hour varies.</td></tr>
-<tr><th scope="row">Lyrids</th><td>Apr 21–22, 2027</td><td>Strong moonlight expected at peak; monitor conditions closer to the date.</td></tr>
-<tr><th scope="row">Perseids</th><td>Aug 12–13, 2027</td><td>Famous summer shower; expect considerable moonlight at its 2027 maximum.</td></tr>
+<tr data-peak="2026-12-13"><th scope="row">Geminids</th><td>Dec 13–14, 2026</td><td>Strong annual shower; some meteors visible before midnight.</td></tr>
+<tr data-peak="2026-12-21"><th scope="row">Ursids</th><td>Dec 21–22, 2026</td><td>The Moon will be about 89% lit. Look away from it and check for a dark stretch before dawn.</td></tr>
+<tr data-peak="2027-01-03"><th scope="row">Quadrantids</th><td>Jan 3–4, 2027</td><td>IMO predicts a brief maximum near Jan 4, 03:30 UTC; the Moon will be about 18% lit. Local viewing hours vary.</td></tr>
+<tr data-peak="2027-04-21"><th scope="row">Lyrids</th><td>Apr 21–22, 2027</td><td>Strong moonlight expected at peak; monitor conditions closer to the date.</td></tr>
+<tr data-peak="2027-05-05"><th scope="row">Eta Aquariids</th><td>May 5–6, 2027</td><td>Little moonlight. Look before dawn where the radiant rises above the horizon.</td></tr>
+<tr data-peak="2027-07-30"><th scope="row">Southern Delta Aquariids</th><td>Jul 30–31, 2027</td><td>A crescent Moon leaves much of the sky dark. The radiant stays low in the northern U.S.</td></tr>
+<tr data-peak="2027-08-12"><th scope="row">Perseids</th><td>Aug 12–13, 2027</td><td>Famous summer shower; expect considerable moonlight at its 2027 maximum.</td></tr>
 </tbody></table></div>
-<p class="small muted">The calendar is static planning information. The live 72-hour forecast above loads only when current NWS data are available; it does not estimate the number of meteors you will see.</p>
+<p class="small muted">Check the <a href="https://www.amsmeteors.org/calendar/">American Meteor Society calendar</a> for peak dates and Moon illumination. The calendar is static planning information. The live 72-hour forecast above loads only when current NWS data are available; it does not estimate the number of meteors you will see.</p>
 </section>
 <section class="section panel" id="nearbySky" aria-labelledby="chase-title"><div class="kicker">Meteor Chase · NWS grid comparison</div><h2 id="chase-title">Could the sky be clearer nearby?</h2><p class="small muted">Compare compass directions around your location. Each sample has its own NWS weather lookup and best hour. These points may be over water, private property or inaccessible terrain; check legal nighttime access before travelling.</p><div id="spots" class="compass"><p class="muted">Load a location to compare weather.</p></div><p class="small muted">Forecast samples are plotted on the Great Lakes dark-sky destination map below, with a different marker from verified park locations.</p></section>
 <section class="section panel" id="darkSkyAtlas" aria-labelledby="dark-sky-title">
@@ -289,7 +306,68 @@ function datefmt(t,tz,options){try{return new Intl.DateTimeFormat('en-US',{timeZ
 function hourLabel(t,tz){return datefmt(t,tz,{weekday:'short',hour:'numeric',minute:'2-digit'});}
 function scoreName(v){return v>=65?'A more promising window':v>=35?'Possible, but conditions are mixed':'Limited viewing conditions';}
 function nearest(hours,at){return hours.find(h=>h.time===at)||null;}
+// Published evening dates stay independent of the rolling NWS window.
+function nightKey(time,zone){
+ const pieces=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hourCycle:'h23',hour:'2-digit'}).formatToParts(new Date(time)).map(t=>[t.type,t.value]));
+ return new Date(Date.UTC(+pieces.year,+pieces.month-1,+pieces.day-(+pieces.hour<12?1:0))).toISOString().slice(0,10);
+}
+function peakHour(rows,zone,night,name,now){
+ return rows.filter(row=>{
+  const start=Date.parse(row.time),end=row.darkUntil??start+3600000;
+  return Number.isFinite(start)&&row.sky==='dark'&&row.showerName===name&&Number.isFinite(row.radiantAlt)&&row.radiantAlt>0&&
+    Number.isFinite(row.score)&&row.score>0&&Number.isFinite(row.cloud)&&row.cloud>=0&&row.cloud<=100&&
+    end-Math.max(start,now)>=600000&&nightKey(start,zone)===night;
+ }).sort((a,b)=>b.score-a.score)[0];
+}
+function peakCalendar(name,night,now){
+ const stamp=new Date(now).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const day=n=>new Date(Date.parse(night)+86400000*n).toISOString().slice(0,10).replaceAll('-','');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chris Izworski//Meteor nights//EN','BEGIN:VEVENT',
+  'UID:meteor-'+day(0)+'@chrisizworski.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day(0),'DTEND;VALUE=DATE:'+day(1),
+  'SUMMARY:'+name+' - check tonight’s sky','DESCRIPTION:Recheck local clouds and moonlight before heading out.',
+  'URL:https://chrisizworski.com/national-tools/meteor-shower/','TRANSP:TRANSPARENT','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+}
+const peakSelect=$('peakSelect');
+let peakWeather=null,peakChoice='',resultSequence=-1;
+function meteorEvent(action){
+ try{window.gtag?.('event','meteor_'+action);}catch{}
+}
+function updatePeak(){
+ const zone=peakWeather?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+ const now=Date.now(),today=nightKey(now,zone);
+ const events=Array.from(document.querySelectorAll('tr[data-peak]')).filter(r=>r.dataset.peak>=today);
+ $('peakPlan').hidden=!events.length;
+ if(!events.length)return;
+ const current=events.find(r=>r.dataset.peak===peakChoice)||events[0];
+ if(peakSelect.options.length!==events.length){
+   peakSelect.replaceChildren(...events.map(row=>new Option(row.cells[0].textContent+' · '+row.cells[1].textContent,row.dataset.peak)));
+ }
+ const name=current.cells[0].textContent,night=current.dataset.peak;
+ peakSelect.value=night;
+ set('peakNote',current.cells[2].textContent);
+ const link=$('peakFile');
+ link.download=name.toLowerCase().replaceAll(' ','-')+'-'+night+'.ics';
+ link.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(peakCalendar(name,night,now));
+ let advice='Calendar only. Check the local forecast within three days of this peak.';
+ if(peakWeather){
+  const rows=peakWeather.hours;
+  const match=peakHour(rows,zone,night,name,now);
+  if(match){
+    const start=Math.max(now,Date.parse(match.time)),end=match.darkUntil??Date.parse(match.time)+3600000;
+    const clock=datefmt(end,zone,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    advice=state.label+' · '+hourLabel(start,zone)+' – '+clock+' · '+match.cloud+'% clouds. '+
+      (match.moonUp?'Moon above the horizon.':'Moon below the horizon.')+' Best available interval for this shower. Recheck before leaving.';
+  }else if(rows.some(h=>h.sky==='dark'&&nightKey(h.time,zone)===night)){
+    advice='No supported viewing window for '+name+' in the available peak-night hours here. Check again as the forecast updates.';
+  }
+ }else advice='Calendar only. Check the local forecast for clouds and darkness before leaving.';
+ set('peakWindow',advice);
+}
+peakSelect.addEventListener('change',()=>{peakChoice=peakSelect.value;updatePeak();meteorEvent('peak_select');});
+$('peakFile').addEventListener('click',()=>meteorEvent('peak_calendar'));
+updatePeak();
 function clearPick(){
+ peakWeather=null;updatePeak();
  set('tonightPick','');
  set('lookHere','Take in a wide stretch of dark sky away from bright lights. Meteors can appear across the sky.');
  $('skyBack').hidden=true;
@@ -479,6 +557,8 @@ function render(data){
   (h.radiantAlt==null||h.radiantAlt>0)&&(h.darkUntil??Date.parse(h.time)+3600000)-Math.max(now,Date.parse(h.time))>=600000,
   best=hours.filter(eligible).sort((a,b)=>b.score-a.score)[0],soon=tonightHour(hours,now),lead=data.primary;
  clearPick();
+ peakWeather={hours,zone:tz};updatePeak();
+ if(resultSequence!==seq){meteorEvent(soon?.score>0?'window_shown':'no_window');resultSequence=seq;}
  const mi=Object.entries(miRegions).find(([,p])=>Math.abs(p[0]-state.lat)<.01&&Math.abs(p[1]-state.lon)<.01);
  if(mi){
    const link=$('skyBack');link.hidden=false;
