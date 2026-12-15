@@ -136,24 +136,43 @@ footer{padding:25px 0;color:#9cabbe;border-top:1px solid #2d3a52;font-size:12px}
  .outlook-heading{margin-top:10px;gap:4px}.outlook-heading .kicker{display:none}.outlook-heading h2{font-size:18px}.outlook-heading a{font-size:12px;padding:8px 0;border:0}
  .layout{margin-top:15px}.layout .panel{padding:15px}.layout .big{font-size:23px}
 }
+
+.hour{width:61px;min-width:61px;border-radius:8px}.hour time,.hour strong{font-size:12px}
+.hour[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:-2px}.hour:hover .bar{outline:2px solid white}
+#meteor-calendar summary{padding:14px 0;color:var(--mint);cursor:pointer;font-weight:700}
+#meteorOutlook .panel:first-child{background:linear-gradient(145deg,#143342,#101c32 45%);border-color:#36586c}
+#meteorOutlook .look strong{color:#9cf5da}
+@media(max-width:760px){
+ .top nav{flex-wrap:wrap;line-height:2;width:100%;padding:2px 0}
+ .hero p,.outlook-heading h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .hero{padding:12px 0 6px}.hero h1{font-size:clamp(24px,6.8vw,32px)}
+ .search{display:grid;align-items:end;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px}
+ .search label{margin:0 0 4px}.search .query,.search input{min-width:0}
+ .search select{width:100%}.search input,.search select{font-size:16px}.search small{grid-column:1/-1;line-height:1.3}
+ .search button{font-size:14px}.workbench .status{margin:8px 0 0;font-size:13px}
+ .outlook-heading{margin:0}.outlook-heading a{padding:6px 0}
+ #meteorOutlook{margin-top:3px}#meteorOutlook .big{font-size:21px;margin:7px 0}
+ #meteorOutlook .reason,.look{font-size:15px;line-height:1.4;margin:8px 0}
+ #tonightPick{font-size:20px}.look{padding-top:10px}
+}
 </style>
 <link rel="stylesheet" href="/national-tools/dark-sky/assets/dark-sky-map-inspector.css">
 <!-- Keep existing network ad implementation untouched. -->
 </head><body>
 <header><div class="wrap top"><strong><a href="https://chrisizworski.com/">Chris Izworski</a> / Night Sky</strong><nav><a href="/national-tools/">All outdoor tools</a><a href="/national-tools/dark-sky/michigan/">Michigan dark skies</a><a href="/national-tools/dark-sky/midwest/">Midwest dark skies</a><a href="/national-tools/night-sky/">Aurora planner</a><a href="/tools/">Michigan tools</a></nav></div></header>
-<section class="hero"><span class="meteor" aria-hidden="true"></span><div class="wrap"><div class="eyebrow">Meteor shower tonight</div><h1>Will the meteors be worth watching tonight?</h1><p>Check which showers are active, what time to go outside and where to look from your town.</p></div></section>
+<section class="hero"><span class="meteor" aria-hidden="true"></span><div class="wrap"><div class="eyebrow">Meteor shower tonight</div><h1>Will the meteors be worth watching tonight?</h1><p>Find your best hour and where to look.</p></div></section>
 <main class="wrap">
 <section class="workbench" aria-label="Select your viewing location">
-<form class="search" id="locationForm"><div class="query"><label for="place">U.S. city, ZIP or dark-sky park</label><input id="place" list="parkSuggestions" placeholder="Headlands Dark Sky Park or Bay City, MI" value="Bay City, MI" autocomplete="address-level2"><datalist id="parkSuggestions"></datalist></div>
-<div><label for="radius">Nearby comparison</label><select id="radius"><option value="0">Off</option><option value="40" selected>40 miles</option><option value="80">80 miles</option></select></div>
+<noscript><p>Turn on JavaScript for local hours. <a href="#meteor-calendar">See the shower calendar</a>.</p></noscript><form class="search" id="locationForm"><div class="query"><label for="place">U.S. city, ZIP or park</label><input id="place" list="parkSuggestions" placeholder="Headlands Dark Sky Park or Bay City, MI" value="Bay City, MI" autocomplete="address-level2"><datalist id="parkSuggestions"></datalist></div>
+<div><label for="radius">Compare within</label><select id="radius"><option value="0">Off</option><option value="40" selected>40 miles</option><option value="80">80 miles</option></select></div>
 <button type="submit">Check the sky</button><button class="secondary" type="button" id="locate">Use my location</button>
-<small>Location is optional and rounded. Nearby points compare weather, not public access.</small></form>
+<small>Optional location is rounded. Nearby points compare weather only.</small></form>
 <div class="status" id="status" role="status" aria-live="polite">Select a location to load live weather forecasts.</div>
 </section>
 
 <div class="outlook-heading"><div><div class="kicker">Live shower activity · observed meteor flux · local conditions</div><h2 id="meteor-outlook-heading">Tonight’s meteor outlook</h2></div><a href="#darkSkyAtlas">Find dark-sky parks ↓</a></div>
 <section class="layout" id="meteorOutlook" aria-labelledby="meteor-outlook-heading">
-<div class="panel"><div class="kicker">What time should I look tonight?</div><strong id="tonightPick"></strong><div class="big" id="verdict">Checking the night sky…</div><p class="reason" id="why">Current forecast is being requested. No viewing conditions are assumed until weather returns.</p>
+<div class="panel"><div class="kicker">What time should I look tonight?</div><strong id="tonightPick"></strong><div class="big" id="verdict">Select a place to check tonight</div><p class="reason" id="why">The calendar and viewing tips are available below.</p>
 <div class="look"><strong>Which direction should I face?</strong><span id="lookHere">Take in a wide stretch of dark sky away from bright lights. Meteors can appear across the sky.</span></div>
 <a class="skyBack" href="/michigan-dark-sky-field-guide/" id="skyBack" hidden>Compare the moon and northern lights in Michigan →</a>
 <div class="meta" id="metrics"></div><div class="scard small" id="observedSignal" role="status">Observed flux · checking cached network camera data…</div><div class="scard"><div class="kicker">Best viewing hour in the next 72 hours</div><div class="num" id="bestHour">—</div><p class="small muted" id="bestDetail">Waiting for the NWS hourly cloud grid.</p></div></div>
@@ -162,12 +181,13 @@ footer{padding:25px 0;color:#9cabbe;border-top:1px solid #2d3a52;font-size:12px}
 </section>
 <section class="section panel" id="hourlyForecast" aria-labelledby="hours-title"><div class="flex-title"><div><div class="kicker">Hourly opportunity · 72-hour window</div><h2 id="hours-title">When should I step outside?</h2><p class="small muted">Bars rank the relative observing conditions of each hour with a fresh NWS cloud forecast, twilight, moonlight and approximate radiant elevation. Not predicted meteor counts.</p></div><div id="freshness" class="small muted">Forecast time: —</div></div>
 <div class="legend"><span>Dark and more promising</span><span>Twilight / lower opportunity</span></div>
-<div id="timeline" class="timeline" aria-label="Hourly meteor viewing conditions">Forecast pending</div><div id="hourExplain" class="callout" role="status">Choose any hour for its forecast details.</div></section>
+<p class="small muted">The index ranks observing conditions, not sighting odds. Times are local. Dim bars show twilight.</p><div id="timeline" class="timeline" role="group" aria-label="Hourly meteor viewing conditions">Hourly weather needs a live forecast.</div><div id="hourExplain" class="callout" role="status">Choose any hour for its forecast details.</div></section>
 <section class="section panel" aria-labelledby="meteor-calendar-title" id="meteor-calendar">
 <div class="kicker">Meteor shower calendar · 2026–2027</div>
 <h2 id="meteor-calendar-title">When are the next major meteor showers?</h2>
 <p class="small muted">These are published <em>peak nights</em>, not promises of visible meteors at a specific location. For tonight's actual viewing decision, compare your hourly weather, moonlight and darkness above. Check the <a href="https://www.imo.net/calendar/" target="_blank" rel="noopener noreferrer">International Meteor Organization's current 2026–27 calendar</a> for updates.</p>
-<div class="meteor-calendar-scroll"><table class="meteor-events"><thead><tr><th scope="col">Shower</th><th scope="col">Peak night</th><th scope="col">What matters</th></tr></thead><tbody>
+<details><summary>What time should I watch the Perseids in August?</summary><p>Try the last few dark hours before dawn. Look high, away from the Moon, with a wide view of the sky. In northern Michigan, summer twilight can linger past 11 PM. Check the local dark hours above before setting an alarm.</p><a href="https://science.nasa.gov/solar-system/meteors-meteorites/perseids/">NASA Perseid viewing tips</a></details>
+<div class="meteor-calendar-scroll"  tabindex="0" role="region" aria-labelledby="meteor-calendar-title"><table class="meteor-events"><thead><tr><th scope="col">Shower</th><th scope="col">Peak night</th><th scope="col">What matters</th></tr></thead><tbody>
 <tr><th scope="row">Southern Taurids</th><td>Nov 4–5, 2026</td><td>Watch for bright fireballs; activity spans weeks.</td></tr>
 <tr><th scope="row">Northern Taurids</th><td>Nov 11–12, 2026</td><td>Fireballs possible; local clouds and moon determine sky quality.</td></tr>
 <tr><th scope="row">Leonids</th><td>Nov 16–17, 2026</td><td>Best viewing typically favors the hours after midnight.</td></tr>
@@ -191,7 +211,7 @@ footer{padding:25px 0;color:#9cabbe;border-top:1px solid #2d3a52;font-size:12px}
 <button id="mapLocate" type="button">Use my location</button><button id="mapAll" type="button">Show all destinations</button>
 </div>
 <div class="sky-map-status" id="skyMapStatus" role="status" aria-live="polite">Preparing the Great Lakes map…</div>
-<div class="sky-row"><div><div id="map" aria-label="Interactive map of Great Lakes dark sky parks, preserves, sanctuaries and selected forecast points"></div><p class="small muted">Tap a park marker to select its dedicated details panel below the map—no clipped popup bubbles. Green = certified International Dark Sky Places, blue = state or Canadian preserves, purple = certified community. Gold = selected forecast coordinate; small cyan dots = NWS weather samples, not park entrances. CARTO basemap with OpenStreetMap fallback.</p></div><div><h3 id="skyListHeading">Places to explore</h3><div class="sky-list" id="skyPlaces" role="list" aria-labelledby="skyListHeading"></div></div></div>
+<div class="sky-row"><div><div id="map" role="region" aria-label="Interactive map of Great Lakes dark sky parks, preserves, sanctuaries and selected forecast points"></div><p class="small muted">Tap a park marker to select its dedicated details panel below the map—no clipped popup bubbles. Green = certified International Dark Sky Places, blue = state or Canadian preserves, purple = certified community. Gold = selected forecast coordinate; small cyan dots = NWS weather samples, not park entrances. CARTO basemap with OpenStreetMap fallback.</p></div><div><h3 id="skyListHeading">Places to explore</h3><div class="sky-list" id="skyPlaces" role="list" aria-labelledby="skyListHeading"></div></div></div>
 <p class="small muted">The NWS weather comparison currently covers U.S. coordinates. Canadian destinations remain linked to their official operators; no U.S. forecast or observing score is assigned to them. Distances are straight-line estimates from the selected forecast coordinate, never driving distance.</p>
 </section>
 <section class="section panel" aria-labelledby="method"><h2 id="method">What this tool knows—and what it doesn't</h2>
@@ -274,7 +294,7 @@ function clearPick(){
  set('lookHere','Take in a wide stretch of dark sky away from bright lights. Meteors can appear across the sky.');
  $('skyBack').hidden=true;
 }
-function failure(message){clearPick();set('status',message);set('verdict','Conditions unavailable');set('why','No live NWS cloud forecast could be verified. A clear-sky recommendation would be misleading.');set('bestHour','—');set('bestDetail','Please try another location or check again later.');set('freshness','Forecast unavailable');$('timeline').textContent='No verified hourly cloud forecast.';$('spots').textContent='Nearby comparisons unavailable.';$('metrics').textContent='';set('hourExplain','No weather forecast to explain.');}
+function failure(message){clearPick();set('status',message);set('verdict','Conditions unavailable');set('why','No live NWS cloud forecast could be verified. A clear-sky recommendation would be misleading.');set('bestHour','—');set('bestDetail','Please try another location or check again later.');set('freshness','Forecast unavailable');$('timeline').textContent='No verified hourly cloud forecast.';$('spots').textContent='Compare withins unavailable.';$('metrics').textContent='';set('hourExplain','No weather forecast to explain.');}
 async function json(url){const r=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error||'Upstream service unavailable');return data;}
 function metric(label){let el=document.createElement('span');el.className='chip';el.textContent=label;return el;}
 function drawHours(hours,tz){
@@ -283,10 +303,13 @@ function drawHours(hours,tz){
   let button=document.createElement('button');button.type='button';button.className='hour';button.style.border='0';button.style.background='transparent';button.style.color='inherit';button.style.padding='0';
   let bar=document.createElement('span');bar.className='bar'+(h.sky==='twilight'?' dim':'');bar.style.height=(h.score===null?3:Math.max(3,h.score*1.25))+'px';
   let n=document.createElement('strong');n.textContent=h.score===null?'—':String(h.score);
-  let time=document.createElement('time');time.textContent=datefmt(h.time,tz,{hour:'numeric'});time.dateTime=h.time;
-  button.append(n,bar,time);button.setAttribute('aria-label',hourLabel(h.time,tz)+': '+(h.score===null?'No cloud forecast':h.score+' of 100 observing index, '+h.cloud+'% cloud cover'));
-  button.title=button.getAttribute('aria-label');
-  button.addEventListener('click',()=>{set('hourExplain',hourLabel(h.time,tz)+' · '+(h.score===null?'Cloud forecast unavailable':h.score+'/100 index; '+h.cloud+'% clouds')+' · Moon '+h.moonIllum+'% lit'+(h.moonUp?' and above horizon':' and below horizon')+' · '+(h.radiantAlt==null?'No active shower radiant':'Leading radiant '+h.radiantAlt+'° above horizon')+'.');});
+  let time=document.createElement('time');time.textContent=datefmt(h.time,tz,{hour:'numeric',minute:'2-digit'});time.dateTime=h.time;
+  button.append(n,' ',bar,time);button.setAttribute('aria-description',datefmt(h.time,tz,{weekday:'long'})+', '+h.sky+', '+(h.score===null?'No cloud forecast':h.score+' of 100 observing index, '+h.cloud+'% cloud cover'));
+  button.setAttribute("aria-pressed","false");button.title=button.getAttribute('aria-description');
+  button.addEventListener('click',()=>{
+    box.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    button.setAttribute('aria-pressed','true');
+    set('hourExplain',hourLabel(h.time,tz)+(h.darkUntil?' to '+datefmt(h.darkUntil,tz,{hour:'numeric',minute:'2-digit'}):'')+' · '+h.sky+' · '+(h.score===null?'Cloud forecast unavailable':h.score+'/100 index; '+h.cloud+'% clouds')+' · Moon '+h.moonIllum+'% lit'+(h.moonUp?' and above horizon':' and below horizon')+' · '+(h.radiantAlt==null?'No active shower radiant':'Leading radiant '+h.radiantAlt+'° altitude')+'.');});
   box.appendChild(button);
  }
 }
@@ -431,7 +454,7 @@ $('mapLocate').addEventListener('click',()=>$('locate').click());
 // Keep tonight separate from a better hour tomorrow. A pre-dawn visit
 // keeps the remaining part of the current night, even across local midnight.
 function tonightHour(hours,now){
- const upcoming=hours.filter(h=>Date.parse(h.time)+3600000>now&&Date.parse(h.time)<now+24*3600000);
+ const upcoming=hours.filter(h=>(h.darkUntil??Date.parse(h.time)+3600000)>now&&Date.parse(h.time)<now+24*3600000);
  const first=upcoming.findIndex(h=>h.sky==='dark');
  if(first<0)return null;
  let pick=null;
@@ -452,7 +475,9 @@ function render(data){
  if(!Number.isFinite(age)||age< -60000||age>1800000||!Number.isFinite(issued)||issued< -3600000||issued>18*3600000||!Array.isArray(data.forecast?.hours)){
   failure('A current hourly forecast is unavailable. Check again before going out.');return;
  }
- const tz=data.forecast.timeZone||'UTC',hours=data.forecast.hours.filter(h=>Date.parse(h.time)+3600000>now),best=hours.filter(h=>h.sky==='dark'&&Number.isFinite(h.score)).sort((a,b)=>b.score-a.score)[0],soon=tonightHour(hours,now),lead=data.primary;
+ const tz=data.forecast.timeZone||'UTC',hours=data.forecast.hours.filter(h=>(h.darkUntil??Date.parse(h.time)+3600000)>now),eligible=h=>h.sky==='dark'&&Number.isFinite(h.score)&&h.score>0&&Number.isFinite(h.cloud)&&h.cloud>=0&&h.cloud<=100&&
+  (h.radiantAlt==null||h.radiantAlt>0)&&(h.darkUntil??Date.parse(h.time)+3600000)-Math.max(now,Date.parse(h.time))>=600000,
+  best=hours.filter(eligible).sort((a,b)=>b.score-a.score)[0],soon=tonightHour(hours,now),lead=data.primary;
  clearPick();
  const mi=Object.entries(miRegions).find(([,p])=>Math.abs(p[0]-state.lat)<.01&&Math.abs(p[1]-state.lon)<.01);
  if(mi){
@@ -461,7 +486,10 @@ function render(data){
    link.textContent='Compare the sky near '+mi[1][2]+' in Michigan After Dark →';
  }
  const snapshot=seq,validFor=Math.min(1800000-age,18*3600000-issued);
- const remaining=soon?(soon.darkUntil??Date.parse(soon.time)+3600000)-now:Infinity;
+ const remaining=Math.min(...hours.filter(h=>h.sky==='dark').map(h=>{
+   const left=(h.darkUntil??Date.parse(h.time)+3600000)-now;
+   return left>600000?left-599999:left;
+ }));
  setTimeout(()=>{
   if(snapshot!==seq)return;
   if(remaining<validFor)render(data);
@@ -480,8 +508,8 @@ function render(data){
    const shower=soon.showerName||(!('showerName' in soon)&&soon.radiantAlt!=null?lead?.name:null);
    set('tonightPick',soon.score>0?(soon.darkUntil==null?'Around '+hourLabel(soon.time,tz):start<=now?'Now until '+clock(end):hourLabel(soon.time,tz)+' – '+clock(end)):'');
    set('verdict',soon.score>0?scoreName(soon.score):'No promising hour in the forecast');
-   set('why',(shower?shower+' are on the calendar. ':'No major shower is listed for this hour. Occasional meteors are possible. ')+soon.cloud+'% cloud cover forecast. '+(soon.moonUp?'The moon is up, '+soon.moonIllum+'% lit.':'The moon is below the horizon.')+' The viewing index compares conditions, not sighting odds.');
-   set('lookHere',(soon.moonUp?'Face away from the moon and bright lights. ':'Put bright lights behind you. ')+'Look high across open sky. Avoid staring at the point the meteors come from, where trails look shorter.');
+   set('why',(shower?shower+' · ':'No major shower is listed for this hour. Occasional meteors are possible. ')+soon.cloud+'% cloud cover forecast. '+(soon.moonUp?'The moon is up, '+soon.moonIllum+'% lit.':'The moon is below the horizon.')+'');
+   set('lookHere',(soon.moonUp?'Face away from the moon and bright lights. ':'Put bright lights behind you. ')+'Look high across a wide stretch of sky.');
  }
  if(!best){set('bestHour','—');set('bestDetail','No scored dark hour in the available 72-hour forecast.');}
  else{set('bestHour',hourLabel(best.time,tz));set('bestDetail',best.score+'/100 relative index · '+best.cloud+'% clouds · Moon '+best.moonIllum+'% lit'+(best.moonUp?' above the horizon':' below the horizon'));}
@@ -489,7 +517,7 @@ function render(data){
  set('freshness','NWS issued: '+datefmt(data.forecast.updated,tz,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}));
  drawHours(hours,tz);
  if(best)set('hourExplain','Best scored hour: '+hourLabel(best.time,tz)+' · '+best.score+'/100 index, '+best.cloud+'% clouds. Select any hour for details.');
- const near=data.nearby||[],spots=$('spots');spots.textContent='';
+ const near=(data.nearby||[]).map(s=>({...s,best:s.best&&eligible(s.best)?s.best:null})),spots=$('spots');spots.textContent='';
  if(!near.length){spots.textContent='Turn on 40- or 80-mile comparison to sample surrounding NWS forecast areas.';}else near.forEach(s=>{
   const item=document.createElement('div');item.className='spot';
   let name=document.createElement('h3');name.textContent=s.label+' · about '+s.miles+' mi';item.appendChild(name);
@@ -501,7 +529,7 @@ function render(data){
 }
 let seq=0,lookupSeq=0;
 async function refresh(){
- const request=++seq;clearPick();set('verdict','Checking the night sky…');set('why','Waiting for cloud cover at this location.');set('status','Checking NWS cloud forecasts and astronomical darkness…');
+ const request=++seq;clearPick();set('verdict','Select a place to check tonight');set('why','Waiting for cloud cover at this location.');set('status','Checking NWS cloud forecasts and astronomical darkness…');
  try{const radius=Number($('radius').value),d=await json(api+'?lat='+encodeURIComponent(state.lat)+'&lon='+encodeURIComponent(state.lon)+'&radius='+radius);if(request===seq)render(d);}
  catch(e){if(request===seq)failure('Weather unavailable for this location. Check again shortly.');}
 }

@@ -93,7 +93,7 @@ function gradeHour(time,cloud,lat,lon,context){
  // Decision index ranks potential observing hours. It is NOT a probability or predicted meteor count.
  // Never score absent weather or daylight as a valid dark-sky opportunity.
  let score=null;
- if(cloud!==null&&dark!=='bright'){
+ if(Number.isFinite(cloud)&&cloud>=0&&cloud<=100&&dark!=='bright'){
   const cloudFactor=(1-cloud/100);
   const darkness=dark==='dark'?1:0.55;
   const moonFactor=astro.moonAlt>0?1-0.48*astro.moonIllum:1;
@@ -114,16 +114,34 @@ function gradeHour(time,cloud,lat,lon,context){
  }
  return {time:new Date(time).toISOString(),darkUntil,cloud,sky:dark,showerName:active?.name||null,moonIllum:Math.round(astro.moonIllum*100),moonUp:astro.moonAlt>0,radiantAlt:radiant==null?null:Math.round(radiant),score};
 }
-function bestWindow(hours){
- const valid=hours.filter(x=>x.score!==null&&x.sky==='dark');
+// Clip the first evening sample to full darkness. Keep weather from the
+// corresponding NWS interval and never extend that interval past the hour.
+function nightSample(t,periods,lat,lon){
+ const end=t+HOUR;
+ let start=t;
+ if(solarMoon(t,lat,lon).sunAlt>-18&&solarMoon(end,lat,lon).sunAlt<=-18){
+  let lo=0,hi=60;
+  while(hi-lo>1){
+   const m=Math.floor((lo+hi)/2);
+   if(solarMoon(t+m*60000,lat,lon).sunAlt<=-18)hi=m;else lo=m;
+  }
+  if(hi<60)start=t+hi*60000;
+ }
+ const row=gradeHour(start,skyAt(start,periods),lat,lon);
+ if(row.darkUntil!=null)row.darkUntil=Math.min(end,row.darkUntil);
+ return row;
+}
+function bestWindow(hours,now){
+ const valid=hours.filter(x=>x.sky==='dark'&&Number.isFinite(x.score)&&x.score>0&&
+  (x.radiantAlt==null||x.radiantAlt>0)&&x.darkUntil-Math.max(now,Date.parse(x.time))>=600000);
  return valid.sort((a,b)=>b.score-a.score)[0]||null;
 }
 function forecastWindows(periods,lat,lon,now){
- const start=Math.floor(now/HOUR)*HOUR,context=showerContext(now); // include the partial current hour
- const hours=[];
- for(let n=0;n<72;n++){let t=start+n*HOUR;hours.push(gradeHour(t,skyAt(t,periods),lat,lon,context));}
- return {hours,best:bestWindow(hours),nearTerm:bestWindow(hours.filter(h=>Date.parse(h.time)+HOUR>now&&Date.parse(h.time)<now+18*HOUR))};
+ const start=Math.floor(now/HOUR)*HOUR;
+ const hours=Array.from({length:72},(_,n)=>nightSample(start+n*HOUR,periods,lat,lon));
+ return {hours,best:bestWindow(hours,now),nearTerm:bestWindow(hours.filter(h=>Date.parse(h.time)<now+18*HOUR),now)};
 }
+
 const UA='ChrisIzworskiMeteorViewing/1.0 (https://chrisizworski.com/national-tools/meteor-shower/)';
 async function loadJson(url){
  const response=await fetch(url,{headers:{'User-Agent':UA,Accept:'application/geo+json, application/json'},signal:AbortSignal.timeout(8000)});
