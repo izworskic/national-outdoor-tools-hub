@@ -24,3 +24,19 @@ test('the search answer is evergreen and includes both direction and timing',()=
  assert.match(html,/Which direction should I face\?/);
  assert.match(html,/rel="canonical" href="https:\/\/chrisizworski.com\/national-tools\/meteor-shower\/"/);
 });
+test('The Bay City return link uses only the place name and the shared region ID',()=>{
+ const code=html.slice(html.indexOf('const miRegions='),html.indexOf('function render(data)')) +
+   html.slice(html.indexOf('const mi=Object.entries(miRegions)'),html.indexOf('const snapshot=seq,validFor'));
+ const link={};
+ require('node:vm').runInNewContext(code,{state:{lat:43.59,lon:-83.89},$:()=>link});
+ assert.equal(link.textContent,'Compare the sky near Bay City in Michigan After Dark →');
+ assert.equal(link.href,'/michigan-dark-sky-field-guide/?region=bay-city&target=meteors');
+});
+test('End the last hour at astronomical dawn and skip an unusably short remainder',()=>{
+ const start=Date.parse('2026-12-16T11:00Z');
+ const last=gradeHour(start,15,43.59,-83.89);
+ assert.ok(last.darkUntil>start+10*60000&&last.darkUntil<start+40*60000);
+ assert.equal(pick([last],start),last);
+ assert.equal(pick([last],last.darkUntil-120000),null);
+ assert.equal(pick([last],last.darkUntil+60000),null);
+});
