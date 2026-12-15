@@ -40,3 +40,21 @@ test('End the last hour at astronomical dawn and skip an unusably short remainde
  assert.equal(pick([last],last.darkUntil-120000),null);
  assert.equal(pick([last],last.darkUntil+60000),null);
 });
+test('an expired dawn fragment cannot strand the next evening',()=>{
+ const dawn={...hour(0,95),darkUntil:now-60000};
+ const evening=hour(18,60);
+ assert.equal(pick([dawn,hour(1,null,'twilight'),evening],now),evening);
+ assert.equal(pick([{...dawn,darkUntil:now+3*60000}],now),null);
+});
+test('summer dusk starts with the first dark minute and respects the weather boundary',()=>{
+ const {forecastWindows,solarMoon}=require('../api/meteor-viewing.js')._test;
+ const t=Date.parse('2027-06-21T22:00Z'),lat=46.55,lon=-87.4;
+ const series=forecastWindows([{start:t,end:t+72*3600000,cloud:5}],lat,lon,t);
+ const dusk=series.hours.find(h=>h.sky==='dark'),start=Date.parse(dusk.time);
+ assert.ok(start%3600000>0);
+ assert.ok(solarMoon(start,lat,lon).sunAlt<=-18&&solarMoon(start-60000,lat,lon).sunAlt>-18);
+ assert.equal(dusk.darkUntil,Math.ceil(start/3600000)*3600000);
+ for(const cloud of [null,100,200,-1]){
+  assert.equal(forecastWindows([{start:t,end:t+72*3600000,cloud}],lat,lon,t).best,null);
+ }
+});
