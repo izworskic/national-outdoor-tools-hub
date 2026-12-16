@@ -10,9 +10,15 @@ function photo(id,cls='',eager=false){
  const p=photos.find(x=>x.id===id);
  if(!p||p.status!=='verified-source-and-license')throw Error('Unverified Midwest photo '+id);
  for(const k of ['imageURL','sourceURL','photographer','licenseURL','licenseName','alt','cropPosition','captureDate','width','height'])if(!p[k])throw Error(id+' missing photo metadata '+k);
- if(!p.imageURL.startsWith('https://upload.wikimedia.org/wikipedia/commons/thumb/')||!p.sourceURL.startsWith('https://commons.wikimedia.org/wiki/File:'))throw Error('Untrusted image origin '+id);
+ let responsive='';
+ if(id==='voyageurs'){
+  const stem=base+'assets/voyageurs-milky-way-';
+  if(p.imageURL!==stem+'1280.webp'||p.smallURL!==stem+'720.webp'||p.sourceURL!=='https://www.nps.gov/voya/planyourvisit/stargazing.htm')throw Error('Unverified Voyageurs night photograph');
+  for(const src of [p.smallURL,p.imageURL])if(!fs.existsSync('public'+src))throw Error('Missing night photograph '+src);
+  responsive=' srcset="'+E(p.smallURL)+' 720w, '+E(p.imageURL)+' 1280w" sizes="(max-width: 850px) 92vw, (max-width: 1260px) 38vw, 480px"';
+ }else if(!p.imageURL.startsWith('https://upload.wikimedia.org/wikipedia/commons/thumb/')||!p.sourceURL.startsWith('https://commons.wikimedia.org/wiki/File:'))throw Error('Untrusted image origin '+id);
  return '<figure class="mw-photo '+E(cls)+'" style="--mw-crop:'+E(p.cropPosition)+'">'+
- '<img src="'+E(p.imageURL)+'" width="'+p.width+'" height="'+p.height+'" alt="'+E(p.alt)+'" loading="'+(eager?'eager':'lazy')+'" decoding="async"'+(eager?' fetchpriority="high"':'')+'>'+
+ '<img src="'+E(p.imageURL)+'"'+responsive+' width="'+p.width+'" height="'+p.height+'" alt="'+E(p.alt)+'" loading="'+(eager?'eager':'lazy')+'" decoding="async"'+(eager?' fetchpriority="high"':'')+'>'+
  '<figcaption>Archival photo: <a href="'+E(p.sourceURL)+'" target="_blank" rel="noopener noreferrer">'+E(p.photographer)+'</a> · <a href="'+E(p.licenseURL)+'" target="_blank" rel="noopener noreferrer">'+E(p.licenseName)+'</a> · '+E(p.captureDate.slice(0,4))+(p.licenseName.includes('CC BY')?' · display crop':'')+'</figcaption></figure>';
 }
 const states=[
@@ -85,7 +91,7 @@ export function applyMidwestAfterDark(html,sites){
  'Choose winter for the longest nights or summer for the Milky Way. Pick a place and an evening to see when it gets fully dark there.');
  html=html.replace('href="#siteCards">Explore destination planners ↓','href="#mw-states">Choose a state ↓');
  const hero='<div class="mw-hero-image">'+photo('voyageurs','mw-hero-photo',true)+
- '<a class="mw-hero-label" href="'+base+'voyageurs/">Northern Minnesota · Voyageurs National Park<br><strong>Follow the last light across Rainy Lake →</strong></a>'+
+ '<a class="mw-hero-label" href="'+base+'voyageurs/">Milky Way over Rainy Lake, Minnesota<br><strong>Plan a night at Voyageurs National Park →</strong></a>'+
  '<div id="mw-season" hidden><strong id="mw-compare-name"></strong><div>Full darkness in 2027</div>'+
  '<div class="mw-pair"><span>June 21 <b id="mw-june"></b></span><span>December 21 <b id="mw-december"></b></span></div>'+
  '<a href="#mw-seasons">Compare six destinations ↓</a></div></div>';
