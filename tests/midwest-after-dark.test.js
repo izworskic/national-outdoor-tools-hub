@@ -71,8 +71,8 @@ test('Midwest css is scoped and mobile-first without interfering with Michigan o
  }
 });
 test('Midwest metadata dates and embedded source identities match actual editorial update',()=>{
- assert.match(html,/"dateModified":"2026-10-28"/);
+ assert.match(html,/"dateModified":"2026-12-15"/);
  const sitemap=fs.readFileSync(base+'sitemap.xml','utf8');
- assert.match(sitemap,/<loc>https:\/\/chrisizworski.com\/national-tools\/dark-sky\/midwest\/<\/loc><lastmod>2026-10-28<\/lastmod>/);
+ assert.match(sitemap,/<loc>https:\/\/chrisizworski.com\/national-tools\/dark-sky\/midwest\/<\/loc><lastmod>2026-12-15<\/lastmod>/);
  assert.match(html,/"@id":"https:\/\/chrisizworski.com\/#person"/);
 });

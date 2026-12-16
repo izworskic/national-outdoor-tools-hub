@@ -11,7 +11,7 @@ const places=JSON.parse(content).places;
 const regions=['midwest','michigan','wisconsin','minnesota','illinois','indiana','ohio'];
 const urls=[BASE,...regions.map(s=>BASE+s+'/'),...places.map(p=>BASE+p.slug+'/'),'/national-tools/meteor-shower/'];
 const sitemap=fs.readFileSync('public/national-tools/dark-sky/sitemap.xml','utf8');
-const currentDate='2026-10-26';
+const currentDate=new Date().toISOString().slice(0,10);
 const all=[];
 const titles=new Map();
 const failures=[];
@@ -33,6 +33,7 @@ for(const u of urls){
  const isHub=slug==='hub';
  const isRegion=regions.includes(slug);
  const site=places.find(x=>x.slug===slug);
+ const parkLinks=[...html.matchAll(/href="(\/national-tools\/meteor-shower\/[^"]*)"/g)].map(m=>m[1]);
  const add=(name,ok)=>({name,pass:Boolean(ok)});
  const scorecard=[
   add('Self canonical',html.includes('<link rel="canonical" href="'+canonical+'">')),
@@ -48,13 +49,18 @@ for(const u of urls){
      html.includes('https://www.weather.gov')||html.includes('https://darksky.org/')),
   add('Forecast is not presented as a confirmed meteor count',/not (a meteor count|predicted meteor counts|a meteor-per-hour estimate|the probability|a probability|probabilities or meteor counts)/i.test(html)),
   add('Nighttime access limitations are explicit',/access|parking|gate|entrance/i.test(html)&&/not|check|confirm|verify/i.test(html)),
-  add('Live decision hook or honest initial unavailable state',isMeteor?html.includes('id="verdict"')&&html.includes('Forecast pending'):
+  add('Live decision hook or honest initial unavailable state',isMeteor?
+     html.includes('id="verdict">Select a place to check tonight</div>') &&
+     /id="status"[^>]*>Select a location to load live weather forecasts\.<\/div>/.test(html) &&
+     html.includes("set('verdict','Conditions unavailable')"):
      isHub||isRegion?html.includes('id="compare4"')&&html.includes('darkSkyPayload'):
      html.includes('id="parkVerdict"')&&html.includes('parkForecastStatus')),
   add('Interactive destination map or link',html.includes('darkSkyMap')||html.includes('id="map"')),
   add('Source-aware map boundary and fallback',isMeteor?html.includes('OpenStreetMap fallback'):
      html.includes('dark-sky-map-inspector.js')&&html.includes('great-lakes-dark-sky.js')),
-  add('Crawlable link to another useful tool',html.includes('href="/national-tools/meteor-shower/"')||html.includes('href="/national-tools/dark-sky/')),
+  add('Crawlable links retain the chosen park when known',site?
+     parkLinks.length===4 && parkLinks.every(link=>link==='/national-tools/meteor-shower/?q='+encodeURIComponent(site.name)):
+     html.includes('href="/national-tools/meteor-shower/"')||html.includes('href="/national-tools/dark-sky/')),
   add('Published source states not guaranteed conditions',/not|no viewing|unknown|pending|unverified/i.test(html)),
   add('Destination specificity and selection',isMeteor?html.includes('Headlands Dark Sky Park')&&html.includes('Meteor Chase'):
      isHub?regions.every(region=>html.includes('href="'+BASE+region+'/\"')):

@@ -11,7 +11,7 @@ function track(action,attrs={}){
  // Sanitized, consent-respecting analytics: no precise coordinates, device IDs,
  // user-entered search terms, weather values or location payloads are sent.
  if(typeof window.gtag==='function'){
-  window.gtag('event','dark_sky_'+action,{page_type:parkMode?'park':'atlas',...attrs});
+  try{window.gtag('event','dark_sky_'+action,{page_type:parkMode?'park':'atlas',...attrs});}catch{/* Analytics must not interrupt the planner. */}
  }
 }
 function chosenSites(){return [...document.querySelectorAll('.compare-choice:checked')].map(x=>sites.find(p=>p.id===x.value)).filter(Boolean);}
@@ -135,13 +135,14 @@ function initMap(){
  .catch(fallbackMap).finally(()=>clearTimeout(timeout));
 }
 function forecastURL(p){return p.country==='CA'?'/national-tools/dark-sky/_api/forecast?site='+encodeURIComponent(p.id):'/national-tools/meteor-shower/_api/live?lat='+encodeURIComponent(p.lat)+'&lon='+encodeURIComponent(p.lon)+'&radius=0';}
-async function forecast(p){
- const key=(p.country||'US')+':'+(p.id||'device')+':'+p.lat.toFixed(2)+','+p.lon.toFixed(2);if(cache.has(key))return cache.get(key);
+async function forecast(p,refresh=false){
+ const key=(p.country||'US')+':'+(p.id||'device')+':'+p.lat.toFixed(2)+','+p.lon.toFixed(2);if(!refresh && cache.has(key))return cache.get(key);
  const promise=(async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),13000);try{
  const response=await fetch(forecastURL(p),{headers:{Accept:'application/json'},signal:controller.signal});
  const body=await response.json();if(!response.ok||body.status!=='ok')throw Error(body.error||'Verified sky forecast unavailable');
  return body;
  }finally{clearTimeout(timer);}})();
+ if(refresh)return promise;
  cache.set(key,promise);
  try{return await promise;}catch(e){cache.delete(key);throw e;}
 }
@@ -219,13 +220,21 @@ function wire(){
  $('compare4')?.addEventListener('click',compareHub);
  document.querySelectorAll('.compare-choice').forEach(box=>box.addEventListener('change',updateCompareChoices));
  updateCompareChoices();
+ // Only named destinations count as park opens. State and regional guides share
+ // the same URL shape, so classify by the published inventory before tracking.
+ const guides=new Set(['midwest','michigan','wisconsin','minnesota','illinois','indiana','ohio','utah']);
  // Track only destination slug and intent; never transmit latitude, longitude,
  // search input or any personal/device location information.
  document.addEventListener('click',event=>{
   const anchor=event.target.closest('a[href]');if(!anchor)return;
   let dest;try{dest=new URL(anchor.href,location.origin);}catch{return;}
-  const siteMatch=dest.pathname.match(/^\/national-tools\/dark-sky\/([a-z0-9-]+)\/$/);
-  if(siteMatch&&dest.origin===location.origin)track('park_open',{site_slug:siteMatch[1]});
+  const slug=dest.pathname.match(/^\/national-tools\/dark-sky\/([a-z0-9-]+)\/?$/)?.[1];
+  if(dest.origin===location.origin){
+   if(slug && sites.some(p=>p.slug===slug))track('park_open',{site_slug:slug});
+   else if(guides.has(slug))track('guide_open',{site_slug:slug});
+   else if(here && dest.pathname==='/national-tools/meteor-shower/' && dest.searchParams.get('q')===here.name)
+    track('meteor_open',{site_slug:here.slug});
+  }
   else if(dest.hostname==='www.google.com'&&dest.pathname.startsWith('/maps/'))track('directions',{site_slug:here?.slug||'atlas'});
  });
 
@@ -233,4 +242,5 @@ function wire(){
  $('showAll')?.addEventListener('click',()=>{if($('region'))$('region').value='all';if($('designation'))$('designation').value='all';if($('searchSites'))$('searchSites').value='';renderSiteCards();resetDarkSkyViewport();});
 }
 wire();renderSiteCards();nearAlternatives();initMap();parkForecast();
+if($('mw-plan'))window.MidwestNight?.mount({sites,forecast,track});
 })();
