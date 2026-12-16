@@ -81,3 +81,79 @@
  .afterdark-midwest .mw-index-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.afterdark-midwest *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Night planning and summer / winter comparison. */
+.afterdark-midwest .hero{padding:20px 0 24px}
+.afterdark-midwest .hero:before{opacity:.26}
+.afterdark-midwest .hero .wrap{grid-template-columns:minmax(0,1.16fr) minmax(300px,.84fr);gap:5px 32px}
+.afterdark-midwest .hero .crumb{margin:0 0 5px}
+.afterdark-midwest .hero h1{font-size:clamp(34px,3.6vw,51px);margin:4px 0 6px;text-wrap:balance}
+.afterdark-midwest .mw-hero-image{grid-row:1/span 6;display:flex;flex-direction:column}
+.afterdark-midwest .mw-hero-photo{flex:1;min-height:330px}
+.afterdark-midwest .mw-hero-photo img{position:absolute;inset:0}
+#mw-plan{width:100%;margin:10px 0 0;scroll-margin-top:12px}
+#mw-plan :focus-visible,.mw-seasons :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.mw-inputs,.mw-go,.mw-shortcuts,.mw-jumps{display:flex;gap:9px 18px;align-items:center;flex-wrap:wrap}
+.mw-inputs{gap:10px;flex-wrap:nowrap}
+.mw-inputs label{min-width:0;display:block;font-size:12px;font-weight:650;color:#cadddf}
+.mw-inputs label:first-child{flex:1}
+.mw-inputs select,.mw-inputs input{margin-top:4px;min-height:46px;width:100%;min-width:0;max-width:100%;display:block;background:#081926;color:#fff;border:1px solid #7095a4;border-radius:6px;padding:7px;font-size:16px;font-weight:500}
+#mw-plan button,.mw-go a,.mw-jumps a,.mw-seasons button{font-size:14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-weight:650}
+#mw-plan [hidden],.mw-seasons [hidden]{display:none}
+#mw-plan button,.mw-seasons button{padding:0;background:none;border:0;color:#aff2e4;text-decoration:underline;text-underline-offset:4px}
+#mw-answer{border-top:1px solid #486477;border-bottom:1px solid #486477;padding:13px 0}
+#mw-duration{color:#9de7d8;font-size:14px}
+#mw-hours{text-wrap:balance;color:#ffedc1;font:500 clamp(20px,1.85vw,26px)/1.28 Georgia,serif;margin:4px 0}
+#mw-plan p{font-size:14px;line-height:1.45;margin:7px 0 0;color:#dfecf0}
+#mw-plan #mw-access{color:#c4d8df;font-size:13px}
+#mw-plan p:empty{display:none}
+#mw-plan #mw-clouds{padding:9px 18px;background:#b9f2e4;border-radius:6px;color:#0b3441;text-decoration:none}
+.mw-go{margin-top:13px}
+.mw-jumps{gap:6px 16px}
+.mw-jumps a{font-size:13px;font-weight:450}
+.mw-seasons{display:grid;grid-template-columns:1fr 1.07fr;gap:20px 42px;margin:26px 0 20px;scroll-margin-top:12px;padding:26px 0;border-block:1px solid #344654}
+.mw-seasons h2{font:500 clamp(26px,2.5vw,36px)/1.15 Georgia,serif;margin:0 0 14px;text-wrap:balance}
+.mw-seasons p:not(.mw-overline){color:#d4e1e9;line-height:1.5;font-size:15px}
+.mw-seasons summary{cursor:pointer;min-height:44px;line-height:44px;color:#a6eddf}
+.mw-seasons table{width:100%;text-align:right;font-size:14px;line-height:1.4;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mw-seasons caption{text-align:left;color:#c4e8e4;font-weight:650;margin-bottom:10px}
+.mw-seasons th,.mw-seasons td{padding:5px 7px;border-bottom:1px solid #334756}
+.mw-seasons td{white-space:nowrap}
+.mw-seasons th:first-child{text-align:left;padding-left:0}
+.mw-seasons td:last-child{padding-right:0}
+.mw-seasons small{display:block;color:#bed1d8;font-weight:400}
+.mw-seasons button{min-width:44px}
+@media(max-width:850px){
+ .afterdark-midwest .mw-hero-image{width:100%}
+ .afterdark-midwest .mw-hero-photo{flex:auto;height:200px;min-height:0}
+ .mw-seasons{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ .afterdark-midwest .hero{padding:13px 0 18px}
+ .afterdark-midwest .hero .wrap{gap:3px}
+ .afterdark-midwest .hero h1{font-size:30px}
+ .afterdark-midwest .hero .lede{font-size:14px;line-height:1.45}
+ .afterdark-midwest .headrow{gap:4px;padding-block:9px}
+ .afterdark-midwest .headrow nav{gap:2px 13px}
+ .afterdark-midwest .headrow nav a{line-height:27px}
+ .mw-inputs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ .mw-inputs label:nth-child(2){display:flex;align-items:center;gap:8px;white-space:nowrap}
+ #mw-date{flex:1;margin-top:0}
+ #mw-plan button,.mw-go a{font-size:13px}
+ #mw-answer{padding:9px 0}
+ .mw-shortcuts{gap:4px 12px}
+ .mw-go{gap:4px 13px;margin:10px 0 0}
+ .mw-jumps{gap:2px 13px}
+ .mw-jumps a{font-size:12px}
+ .mw-seasons table{font-size:13px}
+ .mw-seasons th,.mw-seasons td{padding:5px 3px}
+ .mw-seasons button{font-size:13px}
+}
+
+#mw-season{margin-top:16px;padding:14px 0 0;border-top:1px solid #486477;color:#c4d8df;font-size:13px}
+#mw-compare-name{font:500 21px/1.2 Georgia,serif;color:#fff}
+.mw-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
+.mw-pair b{display:block;font-size:19px;font-weight:550;color:#ffedc1}
+#mw-season a{display:inline-flex;min-height:44px;align-items:center}
+.afterdark-midwest .mw-photo.mw-unavailable,.mw-hero-photo.mw-unavailable + .mw-hero-label{display:none}
+.afterdark-midwest .mw-hero-image:has(.mw-unavailable){align-self:center}

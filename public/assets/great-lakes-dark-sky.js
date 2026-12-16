@@ -135,13 +135,14 @@ function initMap(){
  .catch(fallbackMap).finally(()=>clearTimeout(timeout));
 }
 function forecastURL(p){return p.country==='CA'?'/national-tools/dark-sky/_api/forecast?site='+encodeURIComponent(p.id):'/national-tools/meteor-shower/_api/live?lat='+encodeURIComponent(p.lat)+'&lon='+encodeURIComponent(p.lon)+'&radius=0';}
-async function forecast(p){
- const key=(p.country||'US')+':'+(p.id||'device')+':'+p.lat.toFixed(2)+','+p.lon.toFixed(2);if(cache.has(key))return cache.get(key);
+async function forecast(p,refresh=false){
+ const key=(p.country||'US')+':'+(p.id||'device')+':'+p.lat.toFixed(2)+','+p.lon.toFixed(2);if(!refresh && cache.has(key))return cache.get(key);
  const promise=(async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),13000);try{
  const response=await fetch(forecastURL(p),{headers:{Accept:'application/json'},signal:controller.signal});
  const body=await response.json();if(!response.ok||body.status!=='ok')throw Error(body.error||'Verified sky forecast unavailable');
  return body;
  }finally{clearTimeout(timer);}})();
+ if(refresh)return promise;
  cache.set(key,promise);
  try{return await promise;}catch(e){cache.delete(key);throw e;}
 }
@@ -241,4 +242,5 @@ function wire(){
  $('showAll')?.addEventListener('click',()=>{if($('region'))$('region').value='all';if($('designation'))$('designation').value='all';if($('searchSites'))$('searchSites').value='';renderSiteCards();resetDarkSkyViewport();});
 }
 wire();renderSiteCards();nearAlternatives();initMap();parkForecast();
+if($('mw-plan'))window.MidwestNight?.mount({sites,forecast,track});
 })();
