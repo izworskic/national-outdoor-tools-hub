@@ -11,7 +11,7 @@ function track(action,attrs={}){
  // Sanitized, consent-respecting analytics: no precise coordinates, device IDs,
  // user-entered search terms, weather values or location payloads are sent.
  if(typeof window.gtag==='function'){
-  window.gtag('event','dark_sky_'+action,{page_type:parkMode?'park':'atlas',...attrs});
+  try{window.gtag('event','dark_sky_'+action,{page_type:parkMode?'park':'atlas',...attrs});}catch{/* Analytics must not interrupt the planner. */}
  }
 }
 function chosenSites(){return [...document.querySelectorAll('.compare-choice:checked')].map(x=>sites.find(p=>p.id===x.value)).filter(Boolean);}
@@ -219,13 +219,21 @@ function wire(){
  $('compare4')?.addEventListener('click',compareHub);
  document.querySelectorAll('.compare-choice').forEach(box=>box.addEventListener('change',updateCompareChoices));
  updateCompareChoices();
+ // Only named destinations count as park opens. State and regional guides share
+ // the same URL shape, so classify by the published inventory before tracking.
+ const guides=new Set(['midwest','michigan','wisconsin','minnesota','illinois','indiana','ohio','utah']);
  // Track only destination slug and intent; never transmit latitude, longitude,
  // search input or any personal/device location information.
  document.addEventListener('click',event=>{
   const anchor=event.target.closest('a[href]');if(!anchor)return;
   let dest;try{dest=new URL(anchor.href,location.origin);}catch{return;}
-  const siteMatch=dest.pathname.match(/^\/national-tools\/dark-sky\/([a-z0-9-]+)\/$/);
-  if(siteMatch&&dest.origin===location.origin)track('park_open',{site_slug:siteMatch[1]});
+  const slug=dest.pathname.match(/^\/national-tools\/dark-sky\/([a-z0-9-]+)\/?$/)?.[1];
+  if(dest.origin===location.origin){
+   if(slug && sites.some(p=>p.slug===slug))track('park_open',{site_slug:slug});
+   else if(guides.has(slug))track('guide_open',{site_slug:slug});
+   else if(here && dest.pathname==='/national-tools/meteor-shower/' && dest.searchParams.get('q')===here.name)
+    track('meteor_open',{site_slug:here.slug});
+  }
   else if(dest.hostname==='www.google.com'&&dest.pathname.startsWith('/maps/'))track('directions',{site_slug:here?.slug||'atlas'});
  });
 
