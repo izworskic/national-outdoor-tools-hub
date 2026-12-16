@@ -50,8 +50,24 @@ test('Real site photographs, individual source rights, accessible alt and archiv
  assert.match(html,/Archival photo:/);
  assert.match(html,/fetchpriority="high"/);
  assert.match(html,/loading="lazy"/);
- assert.match(html,/alt="Rainy Lake Bay shoreline/);
+ assert.match(html,/alt="The Milky Way above the trees and pier at Rainy Lake in Voyageurs National Park"/);
  assert.match(html,/Official designation/);
+});
+test('the lead photo shows the night sky at Voyageurs and both local sizes ship with the page',()=>{
+ const photo=pictures.find(p=>p.id==='voyageurs');
+ const hero=html.match(/<figure class="mw-photo mw-hero-photo"[^>]*>([\s\S]*?)<\/figure>/)[1];
+ assert.match(hero,/G\. Lindgren \/ NPS/);
+ assert.match(hero,/www\.nps\.gov\/voya\/planyourvisit\/stargazing\.htm/);
+ assert.match(hero,/loading="eager".*fetchpriority="high"/);
+ assert.ok(hero.includes('srcset="'+photo.smallURL+' 720w, '+photo.imageURL+' 1280w"'));
+ assert.match(html,/Milky Way over Rainy Lake, Minnesota/);
+ assert.doesNotMatch(html,/Gfp-minnesota-voyaguers|Follow the last light/);
+ for(const [url,size] of [[photo.imageURL,photo.bytes],[photo.smallURL,photo.smallBytes]]){
+  assert.ok(url.startsWith(route+'assets/'));
+  const file=fs.readFileSync('public'+url);
+  assert.equal(file.toString('ascii',8,12),'WEBP');
+  assert.equal(file.length,size);
+ }
 });
 test('Midwest css is scoped and mobile-first without interfering with Michigan or ad configuration',()=>{
  assert.match(html,/midwest-after-dark\.css/);
