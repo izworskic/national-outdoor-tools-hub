@@ -1,21 +1,9 @@
 {
   "version": 1,
   "source": "https://globalmeteornetwork.org/flux/csv/",
-  "refreshedAt": "2026-12-24T14:03:33.462Z",
+  "refreshedAt": "2026-12-25T13:56:17.474Z",
+  "status": "unavailable",
   "lastGoodAt": "2026-12-23T07:35:34.326Z",
-  "observations": [
-    {
-      "iauCode": "URS",
-      "observedAt": "2026-12-23T07:35:34.326Z",
-      "flux": 0.094,
-      "unit": "meteors/1000 km2/hour (+6.5 mag)",
-      "confidenceLow": 0.069,
-      "confidenceHigh": 0.123,
-      "sourceFile": "https://globalmeteornetwork.org/flux/csv/flux_URS_sol=269.00-272.00_year_2026.csv",
-      "meteorCount": 50,
-      "timeBasis": "approximate bin center derived from GMN mean solar longitude (J2000)"
-    }
-  ],
-  "status": "ok",
-  "sourceHealth": "observed"
+  "observations": [],
+  "sourceHealth": "no-current-bin"
 }
