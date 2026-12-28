@@ -1,9 +1,9 @@
 {
   "version": 1,
   "source": "https://globalmeteornetwork.org/flux/csv/",
-  "refreshedAt": "2026-12-26T13:15:04.539Z",
-  "status": "no-active",
+  "refreshedAt": "2026-12-28T22:33:49.449Z",
+  "status": "unavailable",
   "lastGoodAt": "2026-12-23T07:35:34.326Z",
   "observations": [],
-  "sourceHealth": "no-active"
+  "sourceHealth": "not-published"
 }
