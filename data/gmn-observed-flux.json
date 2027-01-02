@@ -1,9 +1,21 @@
 {
   "version": 1,
   "source": "https://globalmeteornetwork.org/flux/csv/",
-  "refreshedAt": "2026-12-28T22:33:49.449Z",
-  "status": "unavailable",
-  "lastGoodAt": "2026-12-23T07:35:34.326Z",
-  "observations": [],
-  "sourceHealth": "not-published"
+  "refreshedAt": "2027-01-02T18:28:37.694Z",
+  "lastGoodAt": "2027-01-02T10:22:40.365Z",
+  "observations": [
+    {
+      "iauCode": "QUA",
+      "observedAt": "2027-01-02T10:22:40.365Z",
+      "flux": 0.915,
+      "unit": "meteors/1000 km2/hour (+6.5 mag)",
+      "confidenceLow": 0.682,
+      "confidenceHigh": 1.204,
+      "sourceFile": "https://globalmeteornetwork.org/flux/csv/flux_QUA_sol=281.00-285.00_year_2027.csv",
+      "meteorCount": 51,
+      "timeBasis": "approximate bin center derived from GMN mean solar longitude (J2000)"
+    }
+  ],
+  "status": "ok",
+  "sourceHealth": "observed"
 }
